@@ -15,7 +15,7 @@ def setup():
 @app.route("/webhook", methods=["POST"])
 def webhook():
     data = request.get_json()
-        msg = data.get("message") or data.get("business_message", {})
+    msg = data.get("message") or data.get("business_message", {})
     chat_id = msg.get("chat", {}).get("id")
     text = msg.get("text", "")
     if not chat_id or not text:
