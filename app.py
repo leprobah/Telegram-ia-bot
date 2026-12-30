@@ -1,0 +1,38 @@
+import os, requests
+from flask import Flask, request
+
+app = Flask(__name__)
+TG = os.environ["TELEGRAM_TOKEN"]
+GEM = os.environ["GEMINI_API_KEY"]
+
+@app.route("/")
+def home():
+    return "Bot en ligne"
+
+@app.route("/webhook", methods=["POST"])
+def webhook():
+    data = request.get_json()
+    msg = data.get("message", {})
+    chat_id = msg.get("chat", {}).get("id")
+    text = msg.get("text", "")
+    if not chat_id or not text:
+        return "ok"
+    if text == "/start":
+        reply = "Salut ! Je suis ton bot IA. Écris-moi, on discute."
+    else:
+        r = requests.post(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+            headers={"x-goog-api-key": GEM, "Content-Type": "application/json"},
+            json={"contents": [{"parts": [{"text": "Réponds en français, simplement et amicalement. " + text}]}]},
+            timeout=60,
+        )
+        try:
+            reply = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+        except Exception:
+            reply = "Désolé, je n'ai pas pu répondre. Réessaie."
+    requests.post(f"https://api.telegram.org/bot{TG}/sendMessage",
+                  json={"chat_id": chat_id, "text": reply[:4000]})
+    return "ok"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
