@@ -15,7 +15,7 @@ def setup():
 @app.route("/webhook", methods=["POST"])
 def webhook():
     data = request.get_json()
-    msg = data.get("message", {})
+        msg = data.get("message") or data.get("business_message", {})
     chat_id = msg.get("chat", {}).get("id")
     text = msg.get("text", "")
     if not chat_id or not text:
@@ -33,8 +33,8 @@ def webhook():
             reply = r.json()["candidates"][0]["content"]["parts"][0]["text"]
         except Exception:
             reply = r.text + "Désolé, je n'ai pas pu répondre. Réessaie."
-    requests.post(f"https://api.telegram.org/bot{TG}/sendMessage",
-                  json={"chat_id": chat_id, "text": reply[:4000]})
+    
+    requests.post(f"https://api.telegram.org/bot{TG}/sendMessage", json={k: v for k, v in {"chat_id": chat_id, "text": reply, "business_connection_id": msg.get("business_connection_id")}.items() if v is not None})
     return "ok"
 
 if __name__ == "__main__":
