@@ -8,7 +8,10 @@ GEM = os.environ["GEMINI_API_KEY"]
 @app.route("/")
 def home():
     return "Bot en ligne"
-
+@app.route("/setup")
+def setup():
+    r = requests.get(f"https://api.telegram.org/bot{TG}/setWebhook", params={"url": "https://telegram-ia-bot-bd4e.onrender.com/webhook"})
+    return r.text
 @app.route("/webhook", methods=["POST"])
 def webhook():
     data = request.get_json()
