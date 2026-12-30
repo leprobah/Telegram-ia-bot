@@ -32,7 +32,7 @@ def webhook():
         try:
             reply = r.json()["candidates"][0]["content"]["parts"][0]["text"]
         except Exception:
-            reply = "Désolé, je n'ai pas pu répondre. Réessaie."
+            reply = r.text + "Désolé, je n'ai pas pu répondre. Réessaie."
     requests.post(f"https://api.telegram.org/bot{TG}/sendMessage",
                   json={"chat_id": chat_id, "text": reply[:4000]})
     return "ok"
