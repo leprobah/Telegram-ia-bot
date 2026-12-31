@@ -29,7 +29,7 @@ def webhook():
             chemin = requests.get(f"https://api.telegram.org/bot{TG}/getFile", params={"file_id": media["file_id"]}).json()["result"]["file_path"]
             fichier = requests.get(f"https://api.telegram.org/file/bot{TG}/{chemin}").content
             mime = "image/jpeg" if msg.get("photo") else "audio/ogg"
-                parts.append({"inline_data": {"mime_type": mime, "data": base64.b64encode(fichier).decode()}})
+            parts.append({"inline_data": {"mime_type": mime, "data": base64.b64encode(fichier).decode()}})
         r = requests.post(
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
             headers={"x-goog-api-key": GEM, "Content-Type": "application/json"},
