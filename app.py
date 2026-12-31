@@ -25,7 +25,7 @@ def webhook():
         reply = "Salut ! Je suis ton bot IA. Écris-moi, on discute."
     else:
         parts = [{"text": "Réponds en français, simplement et amicalement. " + (text or "Décris cette image, ou réponds à ce message vocal.")}]
-            if media:
+       if media:
             chemin = requests.get(f"https://api.telegram.org/bot{TG}/getFile", params={"file_id": media["file_id"]}).json()["result"]["file_path"]
             fichier = requests.get(f"https://api.telegram.org/file/bot{TG}/{chemin}").content
             mime = "image/jpeg" if msg.get("photo") else "audio/ogg"
