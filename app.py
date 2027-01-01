@@ -4,6 +4,7 @@ from flask import Flask, request
 app = Flask(__name__)
 TG = os.environ["TELEGRAM_TOKEN"]
 GEM = os.environ["GEMINI_API_KEY"]
+MEMOIRE = {}
 
 @app.route("/")
 def home():
@@ -24,7 +25,10 @@ def webhook():
     if text == "/start":
         reply = "Salut ! Je suis ton bot IA. Écris-moi, on discute."
     else:
+        historique = "\n".join(MEMOIRE.get(chat_id, [])[-20:]
+        consigne = "Réponds en français, simplement et amicalement. Voici la conversation précédente, souviens-t'en :\n" + historique + "\n\nNouveau message : "                       
         parts = [{"text": "Réponds en français, simplement et amicalement. " + (text or "Décris cette image, ou réponds à ce message vocal.")}]
+        parts = [{"text": consigne + (text or "Décris cette image, ou réponds à ce message vocal.")}]
         if media:
             chemin = requests.get(f"https://api.telegram.org/bot{TG}/getFile", params={"file_id": media["file_id"]}).json()["result"]["file_path"]
             fichier = requests.get(f"https://api.telegram.org/file/bot{TG}/{chemin}").content
@@ -40,7 +44,7 @@ def webhook():
             reply = r.json()["candidates"][0]["content"]["parts"][0]["text"]
         except Exception:
             reply = r.text + "Désolé, je n'ai pas pu répondre. Réessaie."
-    
+    MEMOIRE.setdefault(chat_id, []).extend([f"Utilisateur : {text or '[image ou vocal envoyé]'}", f"Bot : {reply}"])
     requests.post(f"https://api.telegram.org/bot{TG}/sendMessage", json={k: v for k, v in {"chat_id": chat_id, "text": reply, "business_connection_id": msg.get("business_connection_id")}.items() if v is not None})
     return "ok"
 
