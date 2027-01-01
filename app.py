@@ -25,7 +25,7 @@ def webhook():
     if text == "/start":
         reply = "Salut ! Je suis ton bot IA. Écris-moi, on discute."
     else:
-        historique = "\n".join(MEMOIRE.get(chat_id, [])[-20:]
+        historique = "\n".join(MEMOIRE.get(chat_id, [])[-20:])
         consigne = "Réponds en français, simplement et amicalement. Voici la conversation précédente, souviens-t'en :\n" + historique + "\n\nNouveau message : "                       
         parts = [{"text": "Réponds en français, simplement et amicalement. " + (text or "Décris cette image, ou réponds à ce message vocal.")}]
         parts = [{"text": consigne + (text or "Décris cette image, ou réponds à ce message vocal.")}]
